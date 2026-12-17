@@ -79,17 +79,6 @@ Hence, PlumHound was created out of a need to retrieve consumable data from Bloo
 | ![Report1](docs/images/report1.png) |
 |---------------|
 
-| ![Report2](docs/images/report2.png) |
-|---------------|
-
-| ![Report3](docs/images/report3.png) |
-|---------------|
-
-| ![Report4](docs/images/report4.png) |
-|---------------|
-
-| ![Report5](docs/images/report5.png) |
-|---------------|
 
 The default tasklist generates the following reports: 
 
