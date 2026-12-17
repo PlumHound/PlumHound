@@ -10,4 +10,5 @@ class Task(BaseModel):
     format: str
     output: str
     category: str = "Uncategorized"
+    #severity: Literal["Critical","High","Medium","Low"]
     cypher: str

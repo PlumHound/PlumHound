@@ -1,0 +1,18 @@
+CATEGORY_SEVERITY = {
+    "DCSync": "Critical",
+    "Certificates": "Critical",
+    "Privilege": "High",
+    "Kerberos": "High",
+    "GPO": "High",
+    "Local Admin": "High",
+    "Exposure": "Medium",
+    "Access": "Medium",
+    "Hygiene": "Medium",
+    "Hunt": "Medium",
+    "Systems": "Medium",
+    "Owned": "High",
+    "Domain": "Info",
+    "Inventory": "Info",
+    "System": "Info",
+    "Uncategorized": "Info",
+}

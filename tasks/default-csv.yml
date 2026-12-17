@@ -68,7 +68,7 @@
   format: CSV
   output: Groups_CanResetPasswords.CSV
   cypher: >
-    MATCH p=(m:Group)-[r:ForceChangePassword]->(n:User) RETURN m.name as Group, n.name as User ORDER BY m.name
+    MATCH p=(m:Group)-[r:ForceChangePassword]->(n:User) RETURN m.name as Group, n.name ORDER BY m.name as User
 
 - title: "PasswordResetter Groups Count"
   category: Privilege
@@ -100,7 +100,7 @@
   format: CSV
   output: LocalAdmin_Users.CSV
   cypher: >
-    MATCH p=(m:User)-[r:AdminTo]->(n:Computer) RETURN m.name as User, n.name as Computer, n.enabled as Enabled, n.operatingsystem as OS ORDER BY m.name
+    MATCH p=(m:User)-[r:AdminTo]->(n:Computer) RETURN m.name as User, n.name as Computer ORDER BY m.name, n.enabled as Enabled, n.operatingsystem as OS 
 
 - title: "LocalAdminUsersCount"
   category: Uncategorized

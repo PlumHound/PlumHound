@@ -1,5 +1,4 @@
-from py2neo import Graph
-
+from neo4j import GraphDatabase
 #######################################################
 #
 # Change the variable below to reflect your environment
@@ -18,11 +17,15 @@ def analyzepath(fneodb,fneouser,fneopass,startnode,endnode):
         UNWIND relationships(p) as relToOmit
         OPTIONAL MATCH path = shortestPath((n)-[*1..]->(m))
         RETURN startNode(relToOmit).name as snode, endNode(relToOmit).name as enode, type(relToOmit) as rel, id(relToOmit) as relId"""
-    graph = Graph(fneodb,user=fneouser,password=fneopass)
-    result=graph.run(query,snode=startnode,enode=endnode)
-    if result:
-        while result.forward():
-            print("Removing the relationship", result.current["rel"] ,"between", result.current["snode"] ,"and", result.current["enode"] ,"breaks the path!")
+    graph = GraphDatabase.driver(fneodb, auth=(fneouser, fneopass))   # auth=(user,pass), not user=/password=
+    with graph.session() as session:
+            result = session.run(query, snode=startnode, enode=endnode)
+            records = list(result)          # consume INSIDE the with-block
+    graph.close()                        # close the driver when done
+    if records:
+        for record in records:           # iterate, not .forward()/.current
+            print("Removing the relationship", record["rel"], "between",
+                    record["snode"], "and", record["enode"], "breaks the path!")
     else:
         print("There is no path between startnode and endnode")
 
@@ -30,35 +33,34 @@ def analyzepath(fneodb,fneouser,fneopass,startnode,endnode):
 def getpaths(fneodb,fneouser,fneopass,startnode,endnode):
     # This function will get the shortest paths from StarNode and EndNode
     # First we initiate our graph
-    graph = Graph(fneodb,user=fneouser,password=fneopass)
+    graph = GraphDatabase.driver(fneodb, auth=(fneouser, fneopass))   # auth=(user,pass), not user=/password=
     # Test if we received a label or 2 nodes and build the query accordingly
     if startnode == "AZUser" or startnode == "AZGroup" or startnode == "AZDevice" or startnode == "AZServicePrincipal" or startnode == "AZApp":
         query='MATCH p=ShortestPath((n:%s)-[*1..]->(m:AZRole)) WHERE m.name STARTS WITH "%s@" AND n <> m RETURN p' % (startnode, endnode)
     else:
         query='MATCH p=ShortestPath((n {name: "%s"})-[*1..]->(m {name: "%s"})) WHERE n <> m RETURN p' % (startnode,endnode)
-    paths=graph.run(query)
+    with graph.session() as session:
+            paths = session.run(query)
+            records = list(paths)          # consume inside the with
+    graph.close()
+    if not records:
+        print("-------No Path--------")
     # Extract the starting & ending node of each paths and send them to be analyzed
-    path=paths.evaluate()
-    if path is None:
+    for record in records:
+        path = record["p"]
+        snode = path.start_node["name"]
+        enode = path.end_node["name"]
         print ("---------------------------------------------------------------------")
         print("There is no path between", startnode,"and", endnode)
         print ("---------------------------------------------------------------------")
-    while path is not None:
-        snode=path.start_node["name"]
-        enode=path.end_node["name"]
-        print ("---------------------------------------------------------------------")
-        print ("Analyzing paths between", snode, "and", enode)
-        print ("---------------------------------------------------------------------")
         analyzepath(fneodb,fneouser,fneopass,snode,enode)
-        path=paths.evaluate()
-        pass
-
+    
 # Unimplemented
 
 # def find_busiest_path(fneodb,fneouser,fneopass,param,number):
 #     # This function counts how many principals have the same path
 #     # The goal is to find the path(s) which give the most users a path and focus on it to remediate
-#     graph = Graph(fneodb,user=fneouser,password=fneopass)
+#     graph = GraphDatabase.driver(fneodb,user=fneouser,password=fneopass)
 #     if param.lower() == "all":
 #         query_shortpath="""MATCH p=allShortestPaths((n)-[*1..]->(m:AZRole)) where m.name starts with "GLOBAL ADMIN" and n<>m RETURN p"""
 #     else:

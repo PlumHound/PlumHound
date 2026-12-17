@@ -1,6 +1,7 @@
 import logging
 import time
-from typing import Callable, TypeVar, ParamSpec, Any
+from collections.abc import Callable
+from typing import ParamSpec, TypeVar
 
 from neo4j.exceptions import ServiceUnavailable, SessionExpired, TransientError
 
@@ -23,7 +24,7 @@ def retry_on_tran(max_attempts : int = 3, delay : int = 1) -> Callable[[Callable
                     de = delay * (2 ** (attempt - 1))
                     loggy.warning(f"Transient error on attempt {attempt}, retrying in {de}s: {e}")
                     time.sleep(de)
-            # myPy flag      
+            # myPy flag
             raise RuntimeError("unreachable: retry loop exited without returning or raising")
 
         return wrapper

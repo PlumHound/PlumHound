@@ -28,26 +28,26 @@ def SetupArguments(ph_version):
     pgroupx.add_argument("-ap", "--AnalyzePath", dest="AnalyzePath", nargs='+', default=False, type=str, help="Analyze 'Attack Paths' between two nodes and find which path needs to be remediated to brake the path.")
     pgroupx.add_argument("-az", "--AzPath", dest="AzPath", nargs='+', default=False, type=str, help="Analyze 'Attack Paths' between two nodes in Azure. Specify starting and ending nodes or use the built-in options to find paths to Global Administrator: [AZUser|AZGroup|AZApp|AZServicePrincipal|AZDevice]. ALL can be used to run all the built-in options at once.")
     pgroupx.add_argument("-y", "--YamlFile", dest="YamlFile", help="Path to YAML task file")
-
+    pgroupx.add_argument("--module", "--mods", dest="module", nargs='+', default=None, help="Run an installed module plugin: --module <name> [args...]")
 
 
     pgroupo = parser.add_argument_group('OUTPUT', "Output Options (For single cypher queries only. --These options are ignored when -x or --easy is specified.")
     pgroupo.add_argument("-t", "--title", dest="title", default="Adhoc Query", type=str, help="Report Title for Single Query [HTML,CSV,Latex]")
     pgroupo.add_argument("--of", "--OutFile", dest="OutFile", default="PlumHoundReport", type=str, help="Specify a Single Cypher Query")
     pgroupo.add_argument("--op", "--OutPath", dest="path", default="reports//", type=str, help="Specify an Output Path for Reports")
-    pgroupo.add_argument("--ox", "--OutFormat", dest="OutFormat", default="STDOUT", type=str, help="Specify the type of output.", choices=['stdout', 'HTML', 'CSV', 'HTMLCSV'])
+    pgroupo.add_argument("--ox", "--OutFormat", dest="OutFormat", default="STDOUT", type=str, help="Specify the type of output.", choices=['stdout', 'HTML', 'CSV', 'HTMLCSV', 'JSON'])
 
     pgrouph = parser.add_argument_group('HTML', "Options for HTML Output (For single queries or TaskLists")
     pgrouph.add_argument("--HTMLHeader", dest="HTMLHeader", type=str, default="template//head.html", help="HTML Header (file) of Report")
     pgrouph.add_argument("--HTMLFooter", dest="HTMLFooter", type=str, default="template//tail.html", help="HTML Footer (file) of Report")
-    pgrouph.add_argument("--HTMLCSS", dest="HTMLCSS", type=str, default="template//html.css", help="Specify a CSS template for HTML Output")
+    pgrouph.add_argument("--HTMLCSS", dest="HTMLCSS", type=str, default="frontend/src/style.css", help="Specify a CSS template for HTML Output")
 
     pgroupv = parser.add_argument_group('VERBOSE', "Set verbosity")
     pgroupv.add_argument("-v", "--verbose", type=int, default="100", help="Verbosity 0-1000, 0 = quiet, default=100, info=150, verbose=1000")
     pgroupv.add_argument("--logfile", dest="logfile", type=str, default="log/PlumHound.log", help="Path to log file")
 
     parser.add_argument("--sql", dest="SqlDB", type=str, default=None, help="Path to SQLite results database (enables result storage)")
-
+    parser.add_argument("--plugins", "--plug", dest="plugins", action='store_true', default=None, help="Python entry points so the community can ship custom query packs, renderers, or modules as installable plugins instead of forking the repo")
     args = parser.parse_args()
 
     return args

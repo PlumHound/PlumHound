@@ -7,12 +7,13 @@
 import ast
 import csv
 from datetime import datetime
+import json
 
 from tabulate import tabulate
 
 #Plumhound Modules
 from lib.phLoggy import Loggy as Loggy
-
+from lib.phPlugins import discover_renderers
 
 def SenditOut(verbose,list_KeysList, Processed_Results_List, OutFormat, OutFile, OutPath, Title, HTMLHeader, HTMLFooter, HTMLCSS, jobQuery):
     Loggy(verbose,900, "------ENTER: SENDITOUT-----")
@@ -83,6 +84,25 @@ def SenditOut(verbose,list_KeysList, Processed_Results_List, OutFormat, OutFile,
         Loggy(verbose,150, "Task " + Title + " Complete: " + OutFile)
         Loggy(verbose,500, "File Closing " + OutPath + OutFile)
         fsys.close()
+        return True
+    
+    if OutFormat == "JSON":
+        Loggy(verbose, 500, "Beginning Output JSON:" + OutPath + OutFile)
+        ModKeyList = ast.literal_eval("[" + str(list_KeysList) + "]")
+        columns = ModKeyList[0] if ModKeyList else []     # the flat column names
+        dic = {"title": Title, "columns": columns, "rows": Processed_Results_List}
+        with open(OutPath + OutFile, "w", encoding="utf-8") as f:
+            json.dump(dic, f, indent=2)
+        Loggy(verbose, 150, "Task " + Title + " Complete: " + OutFile)
+        return True
+
+    renderers = discover_renderers()
+    if OutFormat in renderers:
+        Loggy(verbose, 500, "Using plugin renderer: " + OutFormat)
+        ModKeyList = ast.literal_eval("[" + str(list_KeysList) + "]")
+        columns = ModKeyList[0] if ModKeyList else []
+        renderers[OutFormat](columns, Processed_Results_List, Title, OutPath + OutFile)
+        Loggy(verbose, 150, "Task " + Title + " Complete: " + OutFile)
         return True
     Loggy(verbose,900, "------EXIT: SENDITOUT-----")
 

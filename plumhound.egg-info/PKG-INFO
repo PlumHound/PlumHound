@@ -708,6 +708,8 @@ Requires-Dist: argcomplete
 Requires-Dist: alive-progress
 Requires-Dist: pydantic
 Requires-Dist: pyyaml
+Requires-Dist: pytest
+Requires-Dist: vite
 Dynamic: license-file
 
 

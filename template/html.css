@@ -2,3 +2,21 @@ table {
 	border-collapse: separate;
 	border-spacing: 0;
 }
+
+:root {
+	--sev-critical: #d32f2f; /* red */
+	--sev-high:     #f57c00; /* orange */
+	--sev-medium:   #fbc02d; /* yellow */
+	--sev-low:      #388e3c; /* green */
+	--sev-info:     #1976d2; /* blue */
+}
+
+.severity-summary { margin: 16px 0; }
+.sev-badge { display: inline-block; padding: 4px 8px; margin: 4px; color: white; border-radius: 4px; font-weight: bold; }
+.severity-bar { display: flex; width: 100%; height: 24px; border-radius: 4px; overflow: hidden; margin: 12px 0; }
+.sev-seg { height: 100%; }
+.sev-critical { background-color: var(--sev-critical); color: #fff; }
+.sev-high     { background-color: var(--sev-high);     color: #fff; }
+.sev-medium   { background-color: var(--sev-medium);   color: #000; }
+.sev-low      { background-color: var(--sev-low);      color: #fff; }
+.sev-info     { background-color: var(--sev-info);     color: #fff; }

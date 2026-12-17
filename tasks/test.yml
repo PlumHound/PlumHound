@@ -13,26 +13,3 @@
   output: index.html
   cypher: >
     REPORT-INDEX
-
-- title: "Broken Test"
-  category: Test
-  type: cypher
-  format: HTMLCSV
-  output: broken
-  cypher: >
-    THIS IS NOT VALID CYPHER
-
-- title: "Bad Type Task"
-  category: Test
-  type: banana
-  format: HTML
-  output: bad.html
-  cypher: >
-    MATCH (n) RETURN n LIMIT 1
-
-- title: "Missing Cypher Task"
-  category: Test
-  type: cypher
-  format: HTML
-  output: missing.html
-

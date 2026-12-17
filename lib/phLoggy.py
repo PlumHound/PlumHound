@@ -8,7 +8,7 @@
 import logging
 import os
 
-
+#HERE
 def Loggy(hurdle, level, notice):
     logger = logging.getLogger("PlumHound")
     if not notice:

@@ -1,0 +1,391 @@
+<HTML><head><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg: #0d1117;
+    --bg-panel: #161b22;
+    --bg-alt: #0b0f15;
+    --bg-hover: #1c2128;
+    --text: #c9d1d9;
+    --text-bright: #e6edf3;
+    --text-muted: #8b949e;
+    --border: #30363d;
+    --border-subtle: #21262d;
+    --accent: #e6c06f;
+	--sev-critical: #d32f2f; /* red */
+	--sev-high:     #f57c00; /* orange */
+	--sev-medium:   #fbc02d; /* yellow */
+	--sev-low:      #388e3c; /* green */
+	--sev-info:     #1976d2; /* blue */
+}
+
+:root[data-theme="light"]{
+    --bg: #ffffff;
+    --bg-panel: #eaeef2;
+    --bg-alt: #f0f3f6;
+    --bg-hover: #e8edf2;
+    --text: #1f2328;
+    --text-bright: #0d1117;
+    --text-muted: #57606a;
+    --border: #d0d7de;
+    --border-subtle: #e1e4e8;
+    --accent: #9a6700;
+	
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+}
+.tag {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: #1f2937;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: var(--accent);
+    font-family: monospace;
+    white-space: nowrap;
+}
+
+header {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-bright);
+    letter-spacing: 0.5px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+#status {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3fb950;
+    display: inline-block;
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.75); }
+}
+
+
+.container {
+    padding: 20px 24px;
+}
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.search-bar input, .search-bar select {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-bright);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    outline: none;
+}
+
+.search-bar input:focus, .search-bar select:focus {
+    border-color: #967122;
+}
+
+#search-input { flex: 1; min-width: 200px; }
+
+
+#pagination-top, #pagination-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+#pagination-bottom {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+#result-count-top, #result-count-bottom {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+#page-pills-top, #page-pills-bottom {
+    display: flex;
+    gap: 4px;
+}
+
+.page-pill {
+    background: var(--bg-panel);
+    border: 0.5px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s;
+}
+
+.page-pill:hover { background: var(--bg-hover); color: var(--text); }
+
+.page-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d1117;
+    font-weight: 600;
+}
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-top: 24px;
+}
+
+thead th {
+    background: var(--bg-panel);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+tbody tr {
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background 0.1s;
+
+}
+
+tbody tr:hover { background: var(--bg-hover); border-left: 2px solid var(--accent); }
+tbody tr:nth-child(even) { background: var(--bg-alt); }
+
+
+
+td {
+    padding: 10px 12px;
+    vertical-align: top;
+    word-break: break-word;
+}
+
+td.cmd {
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    color: var(--text-bright);
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 8px 10px;
+    cursor: pointer;
+
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: break-word; 
+
+}
+
+td.cmd.copied
+{
+    background: #1a3a2a;
+    outline: 1px solid #3fb950;
+    transition: background 0.1s, outline 0.1s;
+
+}
+
+td.report { color: var(--text-muted); font-size: 12px; }
+td.tool {
+    color: #79c0ff;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 0;
+}
+
+.tag {
+    display: inline-block;
+    background: #1f2937;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: var(--accent);
+    font-family: monospace;
+    white-space: nowrap;
+}
+
+mark {
+    background: #f0c040;
+    color: #0d1117;
+    border-radius: 2px;
+    padding: 0 1px;
+}
+
+
+.flag {
+    color: #05f12c;
+    font-style: italic;
+}
+
+
+.severity-summary { margin: 16px 0; }
+.sev-badge { display: inline-block; padding: 4px 8px; margin: 4px; color: white; border-radius: 4px; font-weight: bold; cursor: pointer; }
+.severity-bar { display: flex; width: 100%; height: 24px; border-radius: 4px; overflow: hidden; margin: 12px 0; }
+.sev-seg { height: 100%; }
+.sev-critical { background-color: var(--sev-critical); color: #fff; }
+.sev-high     { background-color: var(--sev-high);     color: #fff; }
+.sev-medium   { background-color: var(--sev-medium);   color: #000; }
+.sev-low      { background-color: var(--sev-low);      color: #fff; }
+.sev-info     { background-color: var(--sev-info);     color: #fff; }
+.sev-badge.active { outline: 2px solid #fff; }
+
+
+
+
+col.c-report  { width: 14%; }
+col.c-tester  { width: 9%; }
+col.c-tool    { width: 12%;  }
+col.c-cmd     { width: 65%; }
+
+/* ---- Tablesorter dark-theme overrides to match PlumHound palette ---- */
+
+/* The table itself */
+.tablesorter-dark {
+    background: var(--bg) !important;
+    border: none !important;
+    color: var(--text) !important;
+}
+
+/* Header cells */
+.tablesorter-dark thead th,
+.tablesorter-dark thead .tablesorter-header {
+    background: var(--bg-panel) !important;
+    color: var(--text-bright) !important;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    padding: 10px 12px;
+}
+
+/* Header hover */
+.tablesorter-dark thead th:hover {
+    background: var(--bg-hover) !important;
+}
+
+/* Body cells */
+.tablesorter-dark tbody td {
+    background: transparent !important;
+    color: var(--text) !important;
+    border: none !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    padding: 10px 12px;
+}
+
+/* Zebra striping (tablesorter adds .odd / .even to rows) */
+.tablesorter-dark tbody tr.odd td {
+    background: var(--bg) !important;
+}
+.tablesorter-dark tbody tr.even td {
+    background: var(--bg-alt) !important;
+}
+
+/* Row hover */
+.tablesorter-dark tbody tr:hover td {
+    background: var(--bg-hover) !important;
+}
+
+/* Per-column filter inputs */
+.tablesorter-dark .tablesorter-filter {
+    background: var(--bg-panel) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text-bright) !important;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+.tablesorter-dark .tablesorter-filter:focus {
+    border-color: var(--accent) !important;
+    outline: none;
+}
+
+/* The filter row background */
+.tablesorter-dark .tablesorter-filter-row td {
+    background: var(--bg) !important;
+    border-bottom: 1px solid var(--border) !important;
+}
+</style></head><Body><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.31.3/css/theme.dark.min.css" integrity="sha512-jJ9r3lTLaH5XXa9ZOsCQU8kLvxdAVzyTWO/pnzdZrshJQfnw1oevJFpoyCDr7K1lqt1hUgqoxA5e2PctVtlSTg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.31.3/js/jquery.tablesorter.min.js" integrity="sha512-qzgd5cYSZcosqpzpn7zF2ZId8f/8CHmFKZ8j7mU4OUXTNRd5g+ZHBPsgKEwoqxCtdQvExE5LprwwPAgoicguNg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.31.3/js/jquery.tablesorter.widgets.min.js" integrity="sha512-dj/9K5GRIEZu+Igm9tC16XPOTz0RdPk9FGxfZxShWf65JJNU2TjbElGjuOo3EhwAJRPhJxwEJ5b+/Ouo+VqZdQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>$(function(){$("table").tablesorter({theme:"dark",widgets:["zebra","resizable"],ignoreCase:!0})});</script>
+
+<h1>Example Plugin Task</h1>
+<tt>Report Date: 2026-12-10 15:06:58</tt>
+<hr />
+<tt>Total Rows: <span class="total-rows">  </span><br>
+Filtered Rows:  <span class="filter-rows"> </span>
+</tt>
+<table>
+<thead>
+<tr><th>Domain           </th></tr>
+</thead>
+<tbody>
+<tr><td>PHANTOM.CORP     </td></tr>
+<tr><td>GHOST.CORP       </td></tr>
+<tr><td>REVENANT.CORP    </td></tr>
+<tr><td>WRAITH.CORP      </td></tr>
+<tr><td>CHILD.WRAITH.CORP</td></tr>
+</tbody>
+</table><br><div style='width:50%; display:inline-block;'><tt><u>Cypher Query</u>:<br>MATCH (n:Domain) RETURN n.name as Domain</tt></div><script>$("table").bind("filterInit filterEnd pagerComplete",function(t,l){$("span.filter-rows").html(l.filteredRows),$("span.total-rows").html(l.totalRows)});</script>
+<hr />
+<br /><tt>Report Title: Example Plugin Task</tt>
+<br /><tt>Report Date: 2026-12-10 15:06:58</tt>
+<br /><tt>Produced by <a href="https://github.com/PlumHound">PlumHound</a>
+<br /><tt>Special thanks to <a href="https://www.defensiveorigins.com">Defensive Origins</a> and <a href="https://www.blackhillsinfosec.com">Black Hills Information Security</a>
+<br />
+</body></html>

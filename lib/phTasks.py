@@ -10,6 +10,7 @@ import logging
 
 from alive_progress import alive_bar
 from neo4j import Query
+from neo4j.exceptions import ClientError
 
 import lib.phDeliver
 import modules.AzHound
@@ -23,6 +24,9 @@ import modules.ph_TaskZipper
 from lib.phLoggy import Loggy as Loggy
 from lib.phRetry import retry_on_tran
 from lib.phTaskModel import Task
+from lib.phSeverity import CATEGORY_SEVERITY
+import lib.phDB
+from lib.phPlugins import load_yaml, discover_plugins, discover_modules
 
 logger = logging.getLogger("PlumHound")
 
@@ -42,35 +46,33 @@ def MakeTaskList(phArgs):
         Loggy(phArgs.verbose,90, "")
         Loggy(phArgs.verbose,90, "")
         return tasks
-
+    #HERE
     if phArgs.YamlFile:
         Loggy(phArgs.verbose, 500, "YAML task file specified. Reading")
-        import json
+        tasks = load_yaml(phArgs.YamlFile, phArgs.verbose)
 
-        import yaml
-        tasks = []
-        with open(phArgs.YamlFile, encoding="utf-8") as f:
-            data = yaml.safe_load(f)
-        for t in data:
-            try:
-                task = Task(**t)
-            except Exception as e:
-                logger.error(f"Invalid task skipped: {t.get('title', '?')} - {e}")
-                continue
-            title = task.title
-            fmt = task.format
-            out = task.output
-            query = task.cypher.strip()
-            cat = task.category
-            task_str = json.dumps([title, fmt, out, query, cat])
-            tasks.append(task_str)
+        if phArgs.plugins:
+            Loggy(phArgs.verbose, 200, "Loading Plugin tasks")
+            for name, file in discover_plugins():
+                for path in file:
+                    tasks.extend(load_yaml(path, phArgs.verbose))
+                
         Loggy(phArgs.verbose, 90, "Found " + str(len(tasks)) + " task(s)")
+
         return tasks
-    """
-    if phArgs.SqlDB:
-        lib.phResultsDB.init_db(phArgs.SqlDB)
-        lib.phResultsDB.save_run(phArgs.SqlDB, sql_summaries)
-    """
+
+    if phArgs.module:
+        Loggy(phArgs.verbose, 200, "Loading Modules")
+        module_name = phArgs.module[0]          # first element is the name
+        module_args = phArgs.module[1:]          # the rest are args
+        available = discover_modules()
+        if module_name in available:
+            Loggy(phArgs.verbose, 200, "Running module: " + module_name)
+            available[module_name](phArgs.server, phArgs.username, phArgs.password, module_args)
+        else:
+            logger.error(f"Module not found: {module_name}")
+     
+    
 
 
     if phArgs.QuerySingle:
@@ -173,19 +175,20 @@ def TaskExecution(tasks, phDriver, phArgs):
 
     tasksuccess=0
     failed_task = []
+    sql_tasks = []
 
     with alive_bar(len(tasks),title='\t Executing Tasks',length=50,theme='smooth',spinner=None,dual_line=True,monitor="Tasks {count} / {total} ") as tpbar:
         for job in tasks:
             tpbar()
             try:
                 Loggy(phArgs.verbose,500, "Job: " + str(job))
-
+                #HERE
                 job_List = ast.literal_eval(job)
                 jobTitle = job_List[0]
                 jobOutFormat = job_List[1]
                 jobOutPathFile = Outpath + job_List[2]
                 jobQuery = job_List[3]
-                #jobCategory = job_List[4] if len(job_List) > 4 else "Uncategorized"
+                jobCategory = job_List[4] if len(job_List) > 4 else "Uncategorized"
 
                 tpbar.text("\t -> Task: " + jobTitle)
 
@@ -200,7 +203,7 @@ def TaskExecution(tasks, phDriver, phArgs):
                     task_output_list_clean = copy.deepcopy(task_output_list) #copy the list and revert it after ReportIndexer
                     modules.ph_ReportIndexer.ReportIndexer(phArgs.verbose,task_output_list, jobOutPathFile, jobHTMLHeader, jobHTMLFooter, jobHTMLCSS)
                     task_output_list = task_output_list_clean
-                    task_output_list.append([jobTitle, 0, job_List[2],jobOutFormat])
+                    task_output_list.append([jobTitle, 0, job_List[2],jobOutFormat, jobCategory])
                     tasksuccess += 1
                     continue
 
@@ -209,18 +212,13 @@ def TaskExecution(tasks, phDriver, phArgs):
                     modules.ph_TaskZipper.ZipTasks(phArgs.verbose,task_output_list, jobOutPathFile, Outpath)
                     tasksuccess += 1
                     continue
+ 
+                # Run the query once, get keys and records together
+                #HERE
+                jobkeys_List, jobresults = run_query(phArgs.verbose, phDriver, jobQuery, phArgs.timeout)
 
-                #now returns native dict containing keys
-                jobkeys = get_keys(phArgs.verbose,phDriver, jobQuery, phArgs.timeout)
-                jobkeys_List = ast.literal_eval(str(jobkeys))
-
-                # If keys returned 0, make an empty list
-                if isinstance(jobkeys_List, int):
-                    jobkeys_List = []
-
-                #
-                jobresults = execute_query(phArgs.verbose,phDriver, jobQuery, phArgs.timeout)
-                jobresults_processed = "[" + process_results(phArgs.verbose,jobresults) + "]"
+                jobresults_processed = "[" + process_results(phArgs.verbose, jobresults) + "]"
+                #HERE
                 try:
                     jobresults_processed_list = ast.literal_eval(jobresults_processed)
                 except Exception as er1:
@@ -228,9 +226,21 @@ def TaskExecution(tasks, phDriver, phArgs):
                     print(er1)
                     Loggy(phArgs.verbose,500, jobresults_processed)
                     jobresults_processed_list = jobresults_processed
-
-                if jobOutFormat == "HTML" or jobOutFormat == "HTMLCSV" or jobOutFormat == "CSV":
-                    task_output_list.append([jobTitle, len(jobresults_processed_list), job_List[2],jobOutFormat])
+                    
+                if phArgs.SqlDB:
+                    sql_tasks.append({
+                        "title": jobTitle,
+                        "category": jobCategory,
+                        "severity": CATEGORY_SEVERITY.get(jobCategory, "Info"),
+                        "count": len(jobresults_processed_list),
+                        "outfile": job_List[2],
+                        "format": jobOutFormat,
+                        "columns": jobkeys_List,
+                        "rows": jobresults_processed_list,
+                        "cypher": jobQuery
+                    })
+                if jobOutFormat == "HTML" or jobOutFormat == "HTMLCSV" or jobOutFormat == "CSV" or jobOutFormat == "JSON":
+                    task_output_list.append([jobTitle, len(jobresults_processed_list), job_List[2],jobOutFormat,jobCategory])
 
                 Loggy(phArgs.verbose,500, "Exporting Job Results")
                 lib.phDeliver.SenditOut(phArgs.verbose,jobkeys_List, jobresults_processed_list, jobOutFormat, jobOutPathFile, "", jobTitle, jobHTMLHeader, jobHTMLFooter, jobHTMLCSS, jobQuery)
@@ -239,7 +249,13 @@ def TaskExecution(tasks, phDriver, phArgs):
             except Exception as e:
                 logger.error(f"Task Failed: {jobTitle}: {e}")
                 failed_task.append(jobTitle)
+                if isinstance(e, ClientError) and e.code and "Security" in e.code:
+                    logger.error("Authentication failed -- aborting run. Check Neo4j Credentials")
+                    break
 
+    if phArgs.SqlDB:
+       lib.phDB.init_db(phArgs.SqlDB)
+       lib.phDB.save_run(phArgs.SqlDB, sql_tasks)
 
     Loggy(phArgs.verbose,90, "")
     Loggy(phArgs.verbose,90, "Completed " + str(tasksuccess) + " of " + str(len(tasks)) + " tasks.")
@@ -256,7 +272,8 @@ def TaskExecution(tasks, phDriver, phArgs):
     if failed_task:
         logger.error(f"{len(failed_task)} task(s) failed: {', '.join(failed_task)}")
     return len(failed_task)
-
+#HERE
+"""
 # Setup Query
 @retry_on_tran(max_attempts=3, delay=1)
 def execute_query(verbose, phDriver, query, timeout=300, enabled=True):
@@ -329,7 +346,7 @@ def check_records(verbose, phDriver, query):
         logger.error(f"Error in check_records: {e}")
 
     return first
-
+"""
 
 def process_results(verbose,results):
     Loggy(verbose,900, "------ENTER: process_results-----")
@@ -342,3 +359,24 @@ def process_results(verbose,results):
 
     Loggy(verbose,900, "------EXIT: process_results-----")
     return BigTable
+
+# Run a query once, return (keys, records)
+#HERE
+@retry_on_tran(max_attempts=3, delay=1)
+def run_query(verbose, phDriver, query, timeout=300):
+    Loggy(verbose, 900, "------ENTER: RUN_QUERY-----")
+    try:
+        with phDriver.session() as session:
+            Loggy(verbose, 500, "Running Query")
+            result = session.run(Query(query, timeout=timeout))
+            keys = list(result.keys())
+            records = list(result)
+            if records:
+                Loggy(verbose, 500, "Identified " + str(len(records)) + " Results")
+            else:
+                Loggy(verbose, 200, "Job result: No records found")
+        Loggy(verbose, 900, "------EXIT: RUN_QUERY-----")
+    except Exception as e:
+        logger.error(f"Error in run_query: {e}")
+        raise
+    return keys, records
