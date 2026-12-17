@@ -73,7 +73,11 @@ Hence, PlumHound was created out of a need to retrieve consumable data from Bloo
  
  The archive of sample reports is found here: [SampleReports](https://github.com/PlumHound/PlumHound/raw/master/docs/SampleReports.zip)
 
-| ![Report Index](docs/images/report_index.png) |
+| ![Report Index](docs/images/report_index_dark.png) |
+|-----------------------------------------------|
+
+
+| ![Report Index](docs/images/report_index_light.png) |
 |-----------------------------------------------|
 
 | ![Report1](docs/images/report1.png) |
