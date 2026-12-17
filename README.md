@@ -42,6 +42,7 @@ PlumHound operates by wrapping BloodHoundAD's powerhouse graphical Neo4J backend
 * [Plugins](#plugins)
 * [Docker](#docker)
 * [Web UI](#web-ui-optional)
+* [REST API](#rest-api)
 * [Logging](#logging)
 * [Reliability & Unattended Use](#reliability--unattended-use)
 * [Hat-Tips &amp; Acknowledgments](#hat-tips--acknowledgments)
@@ -697,6 +698,27 @@ npm run dev
 ```
 
 Open the frontend dev URL in a browser. The **Run Scan** button triggers a fresh PlumHound run from the UI.
+
+# REST API
+
+The same FastAPI backend that powers the Web UI also serves a small JSON REST API, so PlumHound
+can be driven from CI/CD pipelines or SOAR playbooks without the frontend. Start the backend (see
+[Web UI](#web-ui-optional)) and call it at its base URL (default `http://localhost:8001`).
+
+| Method & path | Description |
+|---|---|
+| `GET /tasks` | List the current run's tasks/reports as JSON |
+| `GET /tasks/{id}` | A single task's detail — columns, rows, Cypher, and severity |
+| `POST /run` | Trigger a fresh PlumHound run |
+
+```shell
+curl http://localhost:8001/tasks
+curl http://localhost:8001/tasks/1
+curl -X POST http://localhost:8001/run
+```
+
+The API serves data from the SQLite database produced by `--sql`, so generate data first (see
+[Output Formats](#output-formats)). FastAPI also publishes interactive API docs at `/docs`.
 
 # Logging
 
