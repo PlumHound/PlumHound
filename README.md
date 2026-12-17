@@ -43,9 +43,11 @@ PlumHound operates by wrapping BloodHoundAD's powerhouse graphical Neo4J backend
 * [Docker](#docker)
 * [Web UI](#web-ui-optional)
 * [Logging](#logging)
+* [Reliability & Unattended Use](#reliability--unattended-use)
 * [Hat-Tips &amp; Acknowledgments](#hat-tips--acknowledgments)
 * [Presentations](#presentations)
 * [Installation Requirements](#installation-requirements)
+* [Development](#development)
 * [Environment Setup Instructions](#environment-setup-instructions)
 * [Known Issues](#known-issues)
 * [Collaboration](#collaboration)
@@ -257,7 +259,7 @@ usage: PlumHound.py [-h] [-s SERVER] [-u USERNAME] [-p PASSWORD] [--UseEnc]
                     (--easy | -x TASKFILE | -y YAMLTASKFILE | -q,--QuerySingle QUERYSINGLE | -bp,--BusiestPath BUSIESTPATH [BUSIESTPATH ...] | -ap,--AnalyzePath ANALYZEPATH [ANALYZEPATH ...] | --module MODULE)
                     [--plugins]
                     [-t TITLE] [--of OUTFILE] [--op PATH] [--ox {stdout,HTML,CSV,HTMLCSV,JSON}] [--sql SQLFILE] [--HTMLHeader HTMLHEADER] [--HTMLFooter HTMLFOOTER] [--HTMLCSS HTMLCSS]
-                    [-v VERBOSE]
+                    [--timeout TIMEOUT] [-v VERBOSE]
 
 BloodHound Wrapper for Blue/Purple Teams; v01.070a
 
@@ -286,6 +288,7 @@ DATABASE:
   -p PASSWORD, --password PASSWORD
                         Neo4J Database Password
   --UseEnc              Use encryption when connecting.
+  --timeout TIMEOUT     Per-query timeout in seconds (default: 300)
 
 OUTPUT:
   Output Options (For single cypher queries only. --These options are ignored when -x, -y, or --easy is specified.
@@ -696,7 +699,28 @@ npm run dev
 Open the frontend dev URL in a browser. The **Run Scan** button triggers a fresh PlumHound run from the UI.
 
 # Logging
-By default, PlumHound generates a log in file log\PlumHound.log  
+
+PlumHound uses structured, leveled logging instead of raw `print()` output. By default it writes
+to `log/PlumHound.log`, and console verbosity is controlled with `-v` (0 = quiet, higher = more
+detail).
+
+Failures are raised as typed exceptions rather than silently swallowed, so an error surfaces with
+context instead of a run quietly continuing past it. Database sessions are always closed, even when
+a task errors. 
+
+# Reliability & Unattended Use
+
+PlumHound is built to run safely in pipelines, containers, and scheduled jobs.
+
+**Query timeout.** Each Neo4j query is bounded by `--timeout` (seconds, default 300), so one slow
+or runaway query can't hang an entire run.
+
+**Retries.** Transient Neo4j connection errors are retried with backoff before a task is treated as
+failed, so a brief blip doesn't abort the run.
+
+**Per-task reporting & exit codes.** PlumHound reports success/failure for each task and returns a
+non-zero process exit code when a run doesn't fully succeed. A wrapping script, CI job, or scheduler
+can check that exit code to detect failure instead of parsing output.
 
 # Hat-Tips & Acknowledgments
 * [Hausec's Cypher Query CheatSheet](https://hausec.com/2019/09/09/bloodhound-cypher-cheatsheet/)  gave us a headstart on some decent pathfinding cypher queries.  | [Git](https://github.com/hausec)
@@ -724,6 +748,18 @@ pip3 install -r requirements.txt
 * Tested with Python 3.10+ *
 
 PlumHound uses Neo4j's official Python driver (py2neo has been retired). Core dependencies are `neo4j`, `pydantic`, `PyYAML`, and `Jinja2`. The optional web UI additionally requires `fastapi` and `uvicorn`.
+
+# Development
+
+Lint, type-check, and test:
+
+```shell
+ruff check .
+mypy .
+pytest
+```
+
+These run automatically on each push via a GitHub Actions workflow in `.github/workflows/`.
 
 # Environment Setup Instructions
 * Install Neo4J
