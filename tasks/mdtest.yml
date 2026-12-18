@@ -1,0 +1,7 @@
+- title: "Markdown Test"
+  category: Domain
+  type: cypher
+  format: markdown
+  output: MarkdownTest.md
+  cypher: >
+    MATCH (n:Domain) RETURN n.name as Domain

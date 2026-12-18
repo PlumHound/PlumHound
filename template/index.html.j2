@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>{{ css }}</style>
+</head>
+<body>
+    {{ header }}
+
+    <div id="severity-bar">
+        {% for level, count in counts.items() %}
+        <span class="sev-badge sev-{{ level|lower }}">{{ level }}: {{ count }}</span>
+        {% endfor %}
+    </div>
+
+    <table>
+        <thead>
+            <tr><th>Title</th><th>Count</th><th>Further Details</th></tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td> {{ task.title }} </td>
+                <td> {{ task.count }} </td>
+                <td> {{ task.details | safe }} </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {{ footer }}
+</body>
+</html>

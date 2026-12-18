@@ -1,0 +1,100 @@
+
+:root {
+    --bg: #0d1117;
+    --bg-panel: #161b22;
+    --bg-alt: #0b0f15;
+    --bg-hover: #1c2128;
+    --text: #c9d1d9;
+    --text-bright: #e6edf3;
+    --text-muted: #8b949e;
+    --border: #30363d;
+    --border-subtle: #21262d;
+    --accent: #e6c06f;
+    --sev-critical: #d32f2f; /* red */
+	--sev-high:     #f57c00; /* orange */
+	--sev-medium:   #fbc02d; /* yellow */
+	--sev-low:      #388e3c; /* green */
+	--sev-info:     #1976d2; /* blue */
+}
+
+:root[data-theme="light"]{
+    --bg: #ffffff;
+    --bg-panel: #eaeef2;
+    --bg-alt: #f0f3f6;
+    --bg-hover: #e8edf2;
+    --text: #1f2328;
+    --text-bright: #0d1117;
+    --text-muted: #57606a;
+    --border: #d0d7de;
+    --border-subtle: #e1e4e8;
+    --accent: #9a6700;
+	
+}
+
+.detail-header {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 16px 24px;
+    margin-bottom: 20px;
+    
+}
+
+.detail-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+}
+
+
+#detail-head th {
+    background: var(--bg);
+    color: var(--text);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--border);
+    
+}
+
+#detail-body td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--accent);
+}
+
+#detail-body tr:nth-child(even) {
+    color: black;
+    background: var(--accent);   /* zebra striping */
+}
+
+#cypher {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--bg);      /* box background */
+    border: 1px solid var(--border);  /* box outline */
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 1
+    6px 0;
+    font-family: monospace;            /* keep it code-like */
+    font-size: 0.9em;
+    overflow-x: auto;  
+}
+.sev-badge { display: inline-block; padding: 4px 8px; margin: 4px; color: white; border-radius: 4px; font-weight: bold; }
+.sev-critical { background-color: var(--sev-critical); }
+.sev-high     { background-color: var(--sev-high); }
+.sev-medium   { background-color: var(--sev-medium); color: #000; }
+.sev-low      { background-color: var(--sev-low); }
+.sev-info     { background-color: var(--sev-info); }

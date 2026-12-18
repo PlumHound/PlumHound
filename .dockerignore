@@ -1,0 +1,7 @@
+reports/
+.git/
+node_modules/
+__pycache__/
+*.db
+frontend/node_modules/
+log/

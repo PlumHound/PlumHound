@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Details</title>
+</head>
+<body>
+    <main>
+        <div class="detail-header">
+            <div class="detail-header-top">
+                <a href="index.html" class="back-btn">← Back</a>
+                <div class="header-right">
+                    <span id="detail-severity" class="sev-badge"></span>
+                    <button id="theme-toggle"></button>
+                </div>
+            </div>
+            <h1 id="detail-title"></h1>
+            <div id="detail-meta" class="detail-meta"></div>
+        </div>
+        <span id="status"><span class="live-dot"></span><span id="status-text"></span></span>
+
+        <table>
+            <thead id="detail-head"></thead>
+            <tbody id="detail-body"></tbody>
+        </table>
+        <pre id="cypher"></pre>
+        <a href="index.html">← Back to index</a>
+    </main>
+    <script type="module" src="./src/details.js"></script>
+
+</body>

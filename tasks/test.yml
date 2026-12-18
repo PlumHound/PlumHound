@@ -1,0 +1,15 @@
+- title: "Certificate Template ESC8 Vuln"
+  category: Certificates
+  type: cypher
+  format: HTMLCSV
+  output: CertificateTemplates_ESC8
+  cypher: >
+    MATCH (n:GPO) WHERE n.type = 'Enrollment Service' and n.`Web Enrollment` = 'Enabled' RETURN n.`Display Name` as `Display Name`, n.`Template Name` as Name, n.domain as Domain, n.`Certificate Authorities` as CAs
+
+- title: "Report Index"
+  category: Uncategorized
+  type: directive
+  format: HTML
+  output: index.html
+  cypher: >
+    REPORT-INDEX
